@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Bii! 🎉</title>
+  <style>
+    :root {
+      --primary: #ff4757;
+      --secondary: #ffa502;
+      --bg-gradient: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 50%, #3a1c40 100%);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --text-color: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Floating Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      text-align: center;
+      z-index: 10;
+    }
+
+    header {
+      margin-top: 20px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      background: linear-gradient(45deg, #ff4757, #ffa502, #2ed573, #1e90ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbow 6s ease infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes rainbow {
+      0%, 100% { filter: hue-rotate(0deg); }
+      50% { filter: hue-rotate(360deg); }
+    }
+
+    p.subtitle {
+      font-size: 1.2rem;
+      color: #e0e0e0;
+      opacity: 0.9;
+    }
+
+    /* Interactive Controls */
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #ff4757, #ff6b81);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 20px rgba(255, 71, 87, 0.6);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(45deg, #ffa502, #eccc68);
+      box-shadow: 0 4px 15px rgba(255, 165, 2, 0.4);
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 6px 20px rgba(255, 165, 2, 0.6);
+    }
+
+    /* Interactive Birthday Cake */
+    .cake-container {
+      margin: 30px auto;
+      width: 200px;
+      height: 200px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .cake {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 90px;
+      background: #f8a5c2;
+      border-radius: 10px 10px 0 0;
+      box-shadow: inset 0 -10px 0 #f78fb3, inset 0 10px 0 #fff;
+    }
+
+    .cake::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      background: #78e08f;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .candle {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 45px;
+      background: repeating-linear-gradient(45deg, #38ada9, #38ada9 5px, #f6b93b 5px, #f6b93b 10px);
+      border-radius: 3px;
+    }
+
+    .flame {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 22px;
+      background: #ffda79;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: 0 0 15px #ffda79, 0 0 30px #ffb142;
+      animation: flicker 0.6s infinite alternate;
+      cursor: pointer;
+    }
+
+    .flame.off {
+      display: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1); }
+      100% { transform: translateX(-50%) scale(1.15) rotate(2deg); }
+    }
+
+    .instruction-text {
+      font-size: 0.9rem;
+      color: #aaa;
+      margin-top: 10px;
+    }
+
+    /* Photo Gallery */
+    .gallery-title {
+      font-size: 2rem;
+      margin: 50px 0 25px 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      padding: 10px;
+    }
+
+    .polaroid {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px 15px 25px 15px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      transition: all 0.4s ease;
+      cursor: pointer;
+      transform: rotate(calc(var(--r, 0) * 1deg));
+    }
+
+    .polaroid:nth-child(1) { --r: -2; }
+    .polaroid:nth-child(2) { --r: 3; }
+    .polaroid:nth-child(3) { --r: -3; }
+    .polaroid:nth-child(4) { --r: 2; }
+    .polaroid:nth-child(5) { --r: -1; }
+
+    .polaroid:hover {
+      transform: scale(1.08) rotate(0deg) translateY(-10px);
+      z-index: 20;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .polaroid .caption {
+      margin-top: 15px;
+      color: #2c3e50;
+      font-size: 1.1rem;
+      font-weight: 600;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+    }
+
+    /* Birthday Wish Card */
+    .wish-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 50px 0;
+      text-align: center;
+      line-height: 1.8;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .wish-card h2 {
+      color: #ffa502;
+      margin-bottom: 15px;
+    }
+
+    /* Modal Lightbox */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal img {
+      max-width: 90%;
+      max-height: 85vh;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 40px;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <h1>Happy Birthday, Bii! 🎂</h1>
+      <p class="subtitle">Wishing you a year filled with grand adventures, bright smiles, and unforgettable moments!</p>
+    </header>
+
+    <!-- Interactive Cake -->
+    <div class="cake-container" onclick="extinguishCandle()">
+      <div class="candle">
+        <div class="flame" id="flame"></div>
+      </div>
+      <div class="cake"></div>
+    </div>
+    <p class="instruction-text">👆 Click the flame to blow out the candle & play a surprise!</p>
+
+    <!-- Controls -->
+    <div class="controls" style="margin-top: 25px;">
+      <button class="btn" onclick="toggleSong()">
+        <span id="music-icon">🎵</span> <span id="music-text">Play Birthday Song</span>
+      </button>
+      <button class="btn btn-secondary" onclick="triggerConfetti()">
+        🎉 Shoot Confetti!
+      </button>
+    </div>
+
+    <!-- Birthday Message -->
+    <div class="wish-card">
+      <h2>✨ To Bii ✨</h2>
+      <p>
+        May your day be as awesome as you are! From chill cozy moments to tropical beach escapes, 
+        here’s to creating more memories, hitting new milestones, and enjoying every step of the journey. 
+        Cheers to another amazing year around the sun! 🥂
+      </p>
+    </div>
+
+    <!-- Photo Gallery -->
+    <h2 class="gallery-title">📸 Highlights & Memories</h2>
+    <div class="gallery-grid">
+      
+      <div class="polaroid" onclick="openModal('484649506_18489345073014302_5196372808584370236_n.jpg')">
+        <img src="484649506_18489345073014302_5196372808584370236_n.jpg" alt="Bii smiling at bamboo restaurant">
+        <div class="caption">Good Vibes & Smiles 🎋</div>
+      </div>
+
+      <div class="polaroid" onclick="openModal('491899911_18499064206014302_7946949784713468194_n.jpg')">
+        <img src="491899911_18499064206014302_7946949784713468194_n.jpg" alt="Bii on a boat in crystal clear ocean water">
+        <div class="caption">Island Adventure 🌊</div>
+      </div>
+
+      <div class="polaroid" onclick="openModal('514396079_10227707568052616_4167769869487147256_n.jpg')">
+        <img src="514396079_10227707568052616_4167769869487147256_n.jpg" alt="Bii selfie inside cozy place">
+        <div class="caption">Cozy Moments 💙</div>
+      </div>
+
+      <div class="polaroid" onclick="openModal('514506556_10227707566692582_724178957126716689_n.jpg')">
+        <img src="514506556_10227707566692582_724178957126716689_n.jpg" alt="Bii selfie outside cafe">
+        <div class="caption">Coffee & Views ☕</div>
+      </div>
+
+      <div class="polaroid" onclick="openModal('517398887_10228004509355963_3264265058983913655_n.jpg')">
+        <img src="517398887_10228004509355963_3264265058983913655_n.jpg" alt="Bii winking on the beach at night">
+        <div class="caption">Night Beach Chill 😉</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Fullscreen Modal -->
+  <div class="modal" id="photoModal" onclick="closeModal()">
+    <span class="close-modal">&times;</span>
+    <img id="modalImg" src="" alt="Full view">
+  </div>
+
+  <script>
+    /* --- Synthesized Web Audio Birthday Song Engine --- */
+    let audioCtx = null;
+    let isPlaying = false;
+    let currentTimeout = null;
+
+    // Happy Birthday note frequencies (Hz) & relative durations
+    const songNotes = [
+      { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.15 }, { f: 293.66, d: 0.45 }, { f: 261.63, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 329.63, d: 0.9 },
+      { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.15 }, { f: 293.66, d: 0.45 }, { f: 261.63, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 349.23, d: 0.9 },
+      { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.15 }, { f: 523.25, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 329.63, d: 0.45 }, { f: 293.66, d: 0.9 },
+      { f: 466.16, d: 0.3 }, { f: 466.16, d: 0.15 }, { f: 440.00, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 349.23, d: 1.0 }
+    ];
+
+    function playNote(freq, duration, startTime) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.3, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    }
+
+    function playSong() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      isPlaying = true;
+      document.getElementById('music-text').innerText = "Stop Song";
+      document.getElementById('music-icon').innerText = "⏸️";
+
+      let now = audioCtx.currentTime + 0.1;
+      let totalDuration = 0;
+
+      songNotes.forEach(note => {
+        playNote(note.f, note.d, now + totalDuration);
+        totalDuration += note.d + 0.08;
+      });
+
+      currentTimeout = setTimeout(() => {
+        stopSong();
+      }, totalDuration * 1000);
+    }
+
+    function stopSong() {
+      isPlaying = false;
+      if (currentTimeout) clearTimeout(currentTimeout);
+      document.getElementById('music-text').innerText = "Play Birthday Song";
+      document.getElementById('music-icon').innerText = "🎵";
+    }
+
+    function toggleSong() {
+      if (isPlaying) {
+        stopSong();
+      } else {
+        playSong();
+      }
+    }
+
+    /* --- Candle Interaction --- */
+    function extinguishCandle() {
+      const flame = document.getElementById('flame');
+      if (!flame.classList.contains('off')) {
+        flame.classList.add('off');
+        triggerConfetti();
+        if (!isPlaying) {
+          playSong();
+        }
+      } else {
+        flame.classList.remove('off');
+      }
+    }
+
+    /* --- Lightbox Modal --- */
+    function openModal(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('photoModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('photoModal').style.display = 'none';
+    }
+
+    /* --- Confetti Animation Cannon --- */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerConfetti() {
+      const colors = ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#ffffff', '#eccc68'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+          vx: (Math.random() - 0.5) * 18,
+          vy: (Math.random() - 0.7) * 18,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rSpeed: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, index) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.3; // Gravity
+        p.rotation += p.rSpeed;
+        p.opacity -= 0.008;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(p.opacity, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+
+        if (p.opacity <= 0 || p.y > canvas.height) {
+          particles.splice(index, 1);
+        }
+      });
+
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // Trigger an initial burst of confetti on page load
+    window.onload = () => {
+      setTimeout(triggerConfetti, 500);
+    };
+  </script>
+</body>
+</html>
